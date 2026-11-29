@@ -1,167 +1,63 @@
-# Change Skills v4.0-alpha.1 — Phase 1
+# Change Skills v4.0-alpha.2 — Lightweight Change Protocol
 
-高性能なコーディングエージェント向けに、Changeの作成から検証までを4フェーズへ分離したスキルセットです。
+合意された方針を検証可能な変更にするための、4つの独立した Skill です。変更範囲（Scope）、リソースの制約（Budget）、要求・制約・成果物の契約（Contract）、完了・停止条件（Exit Criteria）を管理します。
 
-v4.0-alpha.1はv3.1をベースにGoal対応と内部メタデータ隔離を追加する第1段階です。4 Skill・状態遷移・Superpowersとの併用方針を維持します。
+## 設計原則
 
-v3.1はv3の責務分離と成果物契約を維持しつつ、Superpowers等の汎用engineering skillsと併用しやすくするためのminor updateです。Change Skillsは要求・設計・実装・検証のownershipとtraceabilityを担当し、worktree、TDD、systematic debugging、completion verification等は利用可能な外部skillへ委譲できます。
-
-## Skills
-
-- `draft-change`: 要求を整理し、`spec.md` と `issues.md` を作成・更新する。
-- `design-change`: `spec.md` を規範として技術設計と実装・検証計画を `plan.md` に作る。
-- `implement-change`: Changeに従って本番コードを変更し、実装結果を記録する。
-- `verify-change`: Acceptance Criteria と実装を独立に検証し、fresh evidenceを残す。
-
-旧 `resolve-change-issues` は廃止したままです。issue は発生したフェーズではなく、解決責務を持つフェーズへ戻します。
-
-## Change artifacts
-
-標準配置:
-
-```text
-.memo/changes/<change-id>/
-├── spec.md
-├── plan.md
-├── goal.md      # v4: execution contract
-├── issues.md
-├── sources/      # optional: input material
-└── evidence/     # optional: verification evidence
-```
-
-責務:
-
-- `spec.md`: what — product requirements, constraints, acceptance criteria
-- `plan.md`: how — technical design, implementation slices, verification plan/results
-- `goal.md`: execution boundary, completion/stop conditions（design-changeが作成・更新）
-- `issues.md`: unresolved decisions, contradictions, blockers
-- `sources/`: source material; never normative by itself
-- `evidence/`: test output, benchmark output, migration checks, screenshots, etc.; never normative by itself
-
-## Status model
-
-```text
-Draft
-  ↓
-Ready for Design
-  ↓
-Ready for Implementation
-  ↓
-Implementing
-  ↓
-Ready for Verification
-  ↓
-Implemented
-```
-
-問題が見つかった場合は、単一の `Blocked` に閉じ込めず、解決責務を持つフェーズへ戻します。
-
-例:
-
-- requirement gap → `Draft`
-- design flaw → `Ready for Design`
-- implementation defect → `Implementing`
-- verification incomplete → `Ready for Verification`
-
-## Workflow ownership
-
-Change workflowを開始した場合、上位の責務はChange Skillsが所有します。
-
-| Responsibility | Owner |
+| 原則 | 適用 |
 |---|---|
-| Product requirement discovery / normative specification | `draft-change` |
-| Technical design / implementation plan / verification plan | `design-change` |
-| Production implementation | `implement-change` |
-| Final acceptance verification / `Implemented` transition | `verify-change` |
+| Minimal Change Protocol | Scope、Budget、Contract、Exit Criteria と担当フェーズを定める。作業方法はリポジトリの規約と実行者の判断に委ねる。 |
+| Ejectability | Skill や私的な変更管理ノートを撤去しても、開発、ビルド、テスト、実行、デプロイを続けられる。恒久的な仕様や知見は通常のプロジェクト資産へ移せる形で記録する。 |
+| Agent Independence | 各 Skill は単体で利用できる。モデルやホストを変更しても仕様・テストの書き直しは不要。仕様、設計判断、検証結果は人間が確認でき、成果物と現在の作業状態から再開できる。 |
+| Process Metadata Isolation | Change ID や要求・受入条件・Issue・Slice の管理用 ID は私的なノート内に置く。コード、コメント、テスト名、設定、公開文書などは業務用の表現を使い、追跡は私的なノートからプロジェクト成果物への一方向とする。既存の業務 ID や外部規格の ID は通常どおり扱う。 |
+| Evidence-based Completion | 現在の変更に対する証跡で受入条件を判定する。既存のテスト、型検査、Lint、CI、DB 制約など、再現できる機械的検証を優先する。承認は進行の根拠、検証は品質判定の根拠とする。 |
+| Bounded Execution | ユーザーとホストが指定した上限の範囲で調査・実装・検証を行う。停止は進展、残る手段、Budget、リスクで判断する。上限に達しても要求、受入条件、テスト、品質基準を維持する。 |
+| Human Attention as a Finite Resource | 既存資料から判断できる事項を調べ、低リスクで可逆的な判断は既存方針の範囲内で行う。重要な判断は根拠を残し、製品仕様、外部契約、重大なリスク、不可逆的変更に関わる未決事項を確認する。質問で仕様や設計が実質的に改善する間だけ続ける。 |
+| Optional Delegation | 外部 Skill は任意の作業手段として使える。委譲時は作業範囲、要求・制約、成果物、Budget、終了条件を引き継ぎ、結果は既存の Change 成果物へ反映する。 |
 
-他のworkflowやskillが同種の手順を要求する場合でも、並行した仕様書や計画書を新しく作らず、Change成果物へ統合してください。外部skillはengineering techniqueとして利用し、normative ownershipは移しません。
+## Skill と状態遷移
 
-## Goal-driven execution (Phase 1)
+| Skill | 責務 | 到達状態 |
+|---|---|---|
+| `draft-change` | 合意された方針を検証可能な要求と受入条件にする。 | `Draft` → `Ready for Design` |
+| `design-change` | 技術設計、実装範囲、検証方法、実行契約を定める。 | `Ready for Design` → `Ready for Implementation` |
+| `implement-change` | 合意された範囲と制約に沿って実装し、引き渡しに必要な証跡を残す。 | `Ready for Implementation` → `Implementing` → `Ready for Verification` |
+| `verify-change` | 仕様適合性と必要な品質基準を独立に検証する。 | `Ready for Verification` → `Implemented` |
 
-Goalはホスト側の反復実行機能に委譲し、Skill側は状態遷移と成果物契約を所有します。`design-change`が`goal.md`を生成し、`implement-change`と`verify-change`が参照します。旧Changeは十分なspec/plan/issuesがあればgoal.mdなしでも実行できます。追加の承認ゲートは作りません。
+差し戻し先は原因で決めます。要求の不足は `Draft`、設計の不備は `Ready for Design`、実装の不備は `Implementing`、証跡不足は `Ready for Verification` に戻します。最終完了を判定するのは `verify-change` です。
 
-Goal対応ホストに、例えば以下の内容を渡します（具体的なコマンド構文はホストに従ってください）。
+## 成果物
 
-```text
-Complete .memo/changes/<change-id>/ under its goal.md, spec.md and plan.md.
-Use implement-change and verify-change according to the current Change status.
-Route in-scope implementation defects back to implement-change and reverify.
-Stop only on verified completion or a documented blocking/stop condition.
-Do not change requirements or weaken checks to achieve completion.
-```
+標準配置は `.memo/changes/<change-id>/` です。リポジトリで指定した私的な領域も使えます。
 
-単体実行は従来通りです。implement-changeはReady for Verificationまで、verify-changeは独立した判定と差し戻しまでを担当します。フルGoal（または明示的に修正を許可された検証）の範囲内でのみ修正→再検証を行います。Goal未対応ホストでも通常のSkillとして利用可能です。別セッションによる検証を推奨しますが、独立セッションが使えない場合は明示します。ホストがSkill間の自動引き渡しに対応していなければ、次の担当とcheckpointを報告します。
-
-再開時はplan.mdのExecution Checkpointを読み、実際の差分・証跡と照合します。予算超過・進捗なし・仕様/設計判断が必要な場合は成功扱いせず停止します。
-
-## Process Metadata Isolation
-
-REQ/AC/Change/ISSUE/Slice IDは私的なChange管理情報です。ソースコード、コメント、テスト名・fixture、設定、API、スキーマ、実行時ログ、公開ドキュメント等に埋め込まず、`.memo/`（または明示された私的な成果物領域）側からファイル・シンボル・振る舞いベースのテスト名を参照します。プロジェクト成果物は`.memo/`の存在に依存してはいけません。
-
-implement-changeとverify-changeの双方で変更範囲の混入を確認します。既存の業務ID・外部規格によるIDは対象外です。既存の無関係な混入を一括削除することは要求しません。詳しくは各Skillの`references/goal-execution.md`を参照してください。
-
-## Phase scope
-
-このリリースではquality-change、learn-change、distill-knowledge、describe-pr、および`.memo/knowledge/`の実装は行いません。既存の検証・品質チェックは維持します。
-
-## Superpowers interoperability
-
-Superpowersを併用する場合の基本マッピングです。Skill名は利用するホストが公開する名前を優先してください。
-
-| Superpowers capability | Change v3.1での扱い |
+| 成果物 | 内容 |
 |---|---|
-| `brainstorming` | `draft-change`の要求整理を補助する。別のnormative specや二重のapproval gateは作らない。 |
-| `writing-plans` | `design-change`のtask sizing・verification-first planningを補助する。計画の保存先はChangeの`plan.md`を優先する。 |
-| `using-git-worktrees` | 非自明な実装開始時のisolated workspace準備に利用する。既にhost-managed worktree内なら重複作成しない。 |
-| `test-driven-development` | 適用対象の実装ではその規律に従う。Change側はACとのtraceabilityを保持する。 |
-| `systematic-debugging` | bug、test failure、unexpected behaviorのroot-cause investigationに利用する。発見した仕様/設計問題はowner phaseへ戻す。 |
-| `verification-before-completion` | 局所的な完了主張や実装完了前のself-checkに利用する。ただし最終`Implemented`判定は`verify-change`のみが行う。 |
-| code review / branch finishing | 必要に応じて利用するが、ChangeのAC verificationを置き換えない。 |
+| `spec.md` | 規範となる要求、制約、受入条件と Change の状態 |
+| `plan.md` | 技術設計、実装スライス、検証計画と結果、Execution Checkpoint |
+| `goal.md` | 設計時に定める実行範囲、制約、必要に応じた Budget、完了・停止条件 |
+| `issues.md` | 未決事項、矛盾、ブロッカー |
+| `sources/`、`evidence/`（任意） | 判断に用いる入力資料と、詳細な検証証跡 |
 
-Superpowersがinstalledでない環境でもChange Skills単体で成立します。外部skillへの参照はhard dependencyではありません。
+外部での壁打ちからは Background、Objective、Scope、Out of Scope、Agreed Decisions、Open Decisions、Assumptions、References を `draft-change` の入力として受け取れます。受け渡しの形式と対話環境は任意です。合意済みの判断はそのまま使い、範囲外の論点は必要に応じて別の変更候補にします。入力資料は判断の根拠として扱い、規範は `spec.md` に記録します。
 
-## When to use the full Change workflow
+外部 Skill を使う場合も、仕様、計画、承認、検証は既存の成果物と状態遷移に沿って扱います。Superpowers、Matt Pocock Skills、pstack などは調査、計画、実装、検証の補助に利用できます。用途に応じて実行手段を選べます。
 
-次のような変更ではfull workflowを推奨します。
+## 実行と再開
 
-- observable behaviorやproduct requirementが変わる;
-- 複数のcomponent/layerへ影響する;
-- database/schema/API/external contract/migrationを含む;
-- compatibility、authorization、failure semantics、production riskが重要;
-- acceptance criteriaとevidenceの追跡が必要。
+Goal 対応ホストでは、反復実行やコンテキスト管理をホストに任せます。Goal 非対応でも同じ契約で各 Skill を実行できます。単体の実装は `Ready for Verification` まで、単体の検証は判定と差し戻しまでを担当します。変更全体の実行または検証と修正が許可されている場合は、許可範囲の実装不備を修正してから、改めて独立に検証します。自動で引き渡せない場合は次の担当とチェックポイントを報告します。
 
-一方、typo、formatting、明白にmechanicalな低リスク変更などは、ユーザーまたはrepository ruleが要求しない限りfull Change workflowを必須にしません。
+Budget は調査範囲、時間やトークン、再試行や検証、人間への質問や承認要求に適用できます。定性的な制約も使えます。取得できない数値は不明のまま扱います。ブロッカー、上限到達、安全に進められる手段の枯渇などで停止する場合は、完了扱いにせず、`plan.md` に現在の作業状態、証跡、残作業、次の行動を残します。再開時は実際の差分と証跡に照らし合わせ、影響を受けた検証は更新します。
 
-## Design principles
+既存の Change はそのまま利用できます。`goal.md` がない場合は、十分な `spec.md`、`plan.md`、`issues.md` から実行範囲と終了条件を導いて `plan.md` に記録します。状態遷移が既存の進行条件となります。
 
-1. モデルに一般的なソフトウェア開発手順を教えすぎない。
-2. Skill は責務、成果物契約、停止条件、状態遷移を主に定義する。
-3. 調査は「最も近い既存機能」と「直接影響する経路」から始める。
-4. 未確定なプロダクト仕様を推測で閉じない。
-5. 実装と検証を分離し、`Implemented` は検証側だけが確定する。
-6. `REQ-*` / `AC-*` を私的なChange成果物内で使い、要求から証拠まで一方向のtraceabilityを持たせる。
-7. verification methodを実装前に計画し、completion claimはfresh evidenceに基づける。
-8. 外部skillは重複workflowではなくsupporting techniqueとして利用する。
-9. 報告は全作業の再説明ではなくdeltaを中心にする。
-10. Goalの実行制御はホストへ委譲し、完了判定はSkillの契約に従う。
-11. 開発プロセスのメタデータをプロジェクト成果物に混入させない。
+観察可能な振る舞いが変わる変更、複数コンポーネントをまたぐ変更、互換性や移行の検証が必要な変更には一連の Skill が適しています。機械的で低リスクな変更は、ユーザーやリポジトリの規約に応じた進め方を選べます。
 
-## Installation
+## インストール
 
-各ディレクトリを利用するエージェントのSkillディレクトリへコピーしてください。
+利用したい Skill のディレクトリを、ホストの Skill ディレクトリへコピーします。4つをまとめて導入する例です。
 
 ```bash
 cp -R draft-change design-change implement-change verify-change <skills-dir>/
 ```
 
-Skillの配置場所や自動発見規則は利用するエージェント側の仕様を優先してください。
-
-### OpenCode + Superpowers
-
-OpenCode V2でSuperpowersを併用する場合は、Superpowersをpluginとして導入し、Change Skillsはpersonalまたはproject skillsとして配置する構成を想定しています。OpenCodeとSuperpowersのinstall syntaxは変更され得るため、実際の導入時はSuperpowersの現行OpenCode documentationを優先してください。
-
-同名skillは作らず、Change Skillsの固有名 (`draft-change`等) を維持してください。
-
-## Language
-
-Skill自体はモデル間の解釈差を減らすため英語で記述しています。Change成果物は、リポジトリまたはユーザーが別言語を指定しない限り日本語で作成する契約です。
+Skill 本文は英語、Change 成果物は原則日本語です。成果物の言語はユーザーやリポジトリの指定を優先します。

@@ -1,12 +1,12 @@
 # Goal contract format
 
-Create `.memo/changes/<change-id>/goal.md` alongside the plan. Write in the Change artifact language. Keep it compact; refer to the spec and plan instead of copying ACs. The existing readiness transition is the approval boundary; do not create an extra gate. Update this contract only during design (or explicit user-authorized contract revision), not to make an executing Goal pass.
+Create or update `goal.md` beside `plan.md` during design. Reference existing requirements and checks. `Ready for Implementation` remains the existing readiness boundary. Reconcile the contract when the spec or material design changes. Revisions during execution require explicit authorization and cannot be used to make a failing result pass.
 
 ```markdown
 # Goal Contract
 
 ## Objective
-Implement and verify the current Change within its approved scope.
+Implement and verify the current Change.
 
 ## References
 - spec.md
@@ -14,23 +14,24 @@ Implement and verify the current Change within its approved scope.
 - issues.md
 
 ## Scope and constraints
-- In-scope components / explicitly excluded work
-- Applicable project rules and mandatory checks (reference plan.md)
-- Keep Change metadata in private notes only
-- No unauthorized side effects; do not weaken requirements, ACs, tests or checks
+- In-scope and excluded work
+- Applicable project constraints and mandatory checks in plan.md
+- Authorized side effects and private metadata boundary
+
+## Budget (when applicable)
+- Investigation scope, time or tokens, retries or verification resources,
+  and human questions or approvals, as applicable
 
 ## Completion criteria
-- All required implementation slices are complete
-- All required ACs and mandatory checks pass with fresh evidence
-- No open blocking issues or newly introduced private metadata leakage
-- verify-change has set Status to Implemented
+- Required implementation is complete.
+- All required ACs and mandatory checks pass with fresh evidence.
+- Metadata isolation passes and no blocking issues remain.
+- verify-change has set Status to Implemented.
 
 ## Iteration and stop conditions
-- Implement → independently verify → route defects to implementation → reverify
-- Stop and return to owner for required product/design decisions
-- Stop on missing prerequisites, unsafe operations, exhausted budgets or no progress
-- Apply explicit user/host limits; otherwise stop after two consecutive no-progress attempts on the same issue
-- Persist checkpoint and evidence in plan.md / evidence/
+- Route in-scope defects to implementation and verify the repaired state.
+- Stop at unresolved blocking decisions, missing prerequisites, unsafe work,
+  exhausted limits or lack of a viable next action. Record the checkpoint.
 ```
 
-For an implementation-only invocation, the target is Ready for Verification rather than Implemented; all local gates still apply. Verification-only invocations do not authorize repairs. If the spec or material plan changes, reconcile this contract before further execution.
+Apply the user and host limits that govern execution. Bounds may be qualitative. Leave unavailable metrics unknown. Choose retries based on progress, remaining viable actions, budget and risk. Preserve requirements, ACs, tests and quality gates when resources run short. Existing contracts need no new Budget section. For standalone implementation use `Ready for Verification` as the target. Verification alone grants no repair authority.

@@ -11,55 +11,18 @@ description: >
 
 # Draft Change
 
-## Contract
+Turn agreed direction into a verifiable product specification. Work in `.memo/changes/<change-id>/` or the repository's private Change location. Own `spec.md` (normative behavior, scope, constraints and observable acceptance criteria) and product issues in `issues.md`. Leave technical design and production edits to their owners. A skeletal `plan.md` is optional. Use Japanese for Change artifacts unless the user or repository specifies another language.
 
-- Work in `.memo/changes/<change-id>/` unless the repository defines another Change location.
-- Treat `spec.md` as the normative product specification.
-- Use `issues.md` for unresolved product decisions, contradictions, and blockers.
-- `plan.md` may be created as an empty/skeletal artifact, but technical design belongs to `design-change`.
-- Source material is evidence, not specification. Do not copy ambiguity into normative requirements.
-- Do not modify production code.
-- Do not invent product requirements to close gaps.
-- Preserve stable `REQ-*` and `AC-*` identifiers across revisions.
-- Keep Change-specific identifiers (`REQ-*`, `AC-*`, Change IDs, issue and slice IDs) and references to private Change artifacts inside `.memo/` (or the explicitly configured private artifact location). Never introduce or require them in project artifacts, including code, comments, tests, test names, fixtures, configuration, logs, schemas, or public documentation. Use domain terms and observable behavior instead. Existing domain or externally mandated identifiers are not Change-specific metadata.
-- Write Change artifacts in Japanese unless the repository or user specifies another language. Preserve identifiers and externally defined terms when appropriate.
+## Inputs and decisions
 
-Read `references/change-format.md` when creating Change artifacts. Read `references/source-analysis.md` only when external files, screenshots, tickets, spreadsheets, emails, or other source material materially affect the requirements.
+Accept requests, current behavior, and discussion handoffs from any environment. A handoff may include Background, Objective, Scope, Out of Scope, Agreed Decisions, Open Decisions, Assumptions and References. Use the supplied information directly, with no separate handoff artifact or repeated confirmation of agreed decisions. Read [change format](references/change-format.md) when creating artifacts and [source analysis](references/source-analysis.md) when source material materially affects requirements.
 
-## Workflow ownership and supporting skills
+- Resolve what existing specifications, code and relevant sources can establish. Bound investigation to evidence that could affect the Change and honor user and host limits, including limits on questions and approvals.
+- Make low-risk, reversible choices within existing policy and record material decisions and their basis. Ask about unresolved product behavior, external contracts, material risk or irreversible changes when the answer could materially affect the specification. Leave unknown product requirements open in `issues.md`. End questions once material decisions are resolved and further answers would add no substantive value.
+- Keep out-of-scope findings outside the current Change. Record a separate candidate only when useful. Any optional discovery support must respect the scope, constraints, expected outputs, budget and exit criteria, with outcomes incorporated into existing Change artifacts.
 
-Within an active Change workflow, this skill owns requirement discovery and the normative product specification.
+## Exit criteria
 
-If another installed workflow (for example Superpowers `brainstorming`) must be invoked, use it only as a supporting discovery technique. Do not create a competing normative specification, a duplicate design artifact, or a second approval gate. Consolidate relevant outcomes into `spec.md` or `issues.md`.
+Keep stable requirement and AC identifiers and link requirements to observable, falsifiable criteria. Keep identifiers and private artifact references in private Change notes, with references from those notes to project artifacts. Use domain and external identifiers normally.
 
-## Workflow
-
-1. Identify the Change scope, target behavior, and the smallest useful boundary for the change.
-2. Inspect the closest existing feature and only the directly affected execution paths needed to understand current behavior.
-3. Extract product requirements, constraints, non-goals, assumptions, and acceptance criteria. Assign stable `REQ-*` and `AC-*` IDs.
-4. Separate unresolved product decisions and contradictions into `issues.md`; do not bury them in prose.
-5. Write or revise `spec.md`, keeping implementation choices out unless they are true product or compatibility constraints.
-6. If requirements materially change, invalidate the affected plan, Goal contract, and evidence; do not leave the Change eligible for execution until the owning phases reconcile them.
-7. Check that each requirement is testable or is linked to at least one acceptance criterion, then determine the Change status.
-
-## Investigation bounds
-
-- Prefer current code and current behavior over broad repository exploration.
-- Inspect Git history only when the current implementation does not explain an important design/compatibility constraint.
-- Inspect hidden spreadsheet regions, metadata, generated files, or indirect sources only when references, contradictions, or missing requirements make them relevant.
-- Stop investigating once additional exploration is unlikely to change the product specification.
-
-## Stop conditions
-
-Do not set `Ready for Design` when any of the following is true:
-
-- a blocking product decision is unresolved;
-- two normative requirements conflict;
-- an acceptance criterion cannot be stated without inventing product behavior;
-- the requested behavior cannot be distinguished from current behavior well enough to design it safely.
-
-When the product specification is sufficiently complete for technical design, set Status to `Ready for Design`.
-
-## Completion report
-
-Report only material deltas: major requirements/decisions, unresolved issues, status, and any source ambiguity that still matters.
+Set `Ready for Design` when the specification distinguishes the required behavior from current behavior, material requirements can be verified, and no blocking product decision or normative conflict remains. Otherwise retain or return to `Draft` and report the blocking issues. Material requirement revisions invalidate affected design, execution contract and evidence until their owners reconcile them. Report material decisions, unresolved issues and status.
