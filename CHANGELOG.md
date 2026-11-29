@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.0-alpha.2 — Lightweight Change Protocol
+
+- 4 Skill の責務を Scope、Budget、Contract、Exit Criteria に集約。既存の状態遷移と成果物契約を維持。
+- 合意済みの方針を壁打ちから受け取り、既存資料で判断できる質問を省略。根拠が不足する重要な未決事項を確認。
+- 固定の再試行回数を、進展、残る手段、Budget、リスクによる停止判断に変更。
+- 外部 Skill 固有の手順を外し、任意の委譲条件を明記。Goal の実行制御はホストに任せ、単体実行、旧成果物、チェックポイントによる再開を維持。
+- 私的な管理情報の隔離と、現行状態に対する独立検証を維持。既存の機械的検証を優先。
+
 ## 4.0-alpha.1 — Phase 1
 
 - Goal contract, bounded iteration, resumable checkpoint, legacy fallback and host-independent execution.
